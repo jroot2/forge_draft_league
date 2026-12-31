@@ -47,3 +47,8 @@ Do not start gameplay or interface changes before the baseline milestone is comp
 
 - Pushed workflow commit `673b00349ef` to android-baseline and android-release. [Run 52954822046](https://github.com/jroot2/forge_draft_league/actions/runs/52954822046) built the unsigned Android package and assets successfully. The signing step failed before publishing. The repository integration cannot provision Actions secrets (HTTP 403). Provision the two documented secrets with the replacement identity and re-run all jobs.
 - actionlint and Bash syntax checks passed. A simulated release using the signed APK and archive accepted matching SHA-256 digests and stopped on a mismatched digest. Real uploads and Obtainium installation are pending.
+
+## 2026-12-31 — Local signing setup for the first release
+
+- The cloud secret was active, but the GitHub API reported the same integration ID and HTTP 403 for Actions secret access. No key was transferred. Revoke the temporary token.
+- Added Setup-Forge.ps1 for the owner to run locally with GitHub CLI. It checks the replacement certificate and release branch 673b00349ef, refuses to overwrite existing signing secrets, and requests a full rerun of 52954822046. Verified the certificate with PowerShell 7 and tested provisioning and overwrite refusal with a simulated CLI. The live release is pending.
