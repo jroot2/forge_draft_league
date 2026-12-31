@@ -8,7 +8,7 @@ version=0.1.$n-draft-dev
 id=forge.app.jroot2.draftleague
 dir=forge-gui-android/target
 bt="$ANDROID_HOME/build-tools/35.0.0"
-keydir=${DRAFT_KEY_DIR:-/workspace/forge-signing}
+keydir=${DRAFT_KEY_DIR:-/workspace/forge-release-signing}
 cert=$(cat tools/draft-league/certificate.sha256)
 actual=$(keytool -exportcert -alias draft -keystore "$keydir/draft.p12" -storepass:file "$keydir/password" | sha256sum | cut -d' ' -f1)
 [[ $cert == "$actual" ]] || { echo "Unexpected signing key"; exit 1; }

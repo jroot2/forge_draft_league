@@ -37,3 +37,8 @@ Do not start gameplay or interface changes before the baseline milestone is comp
 - Release candidate `android-v0.1.1-draft-dev` based on documentation commit `427f2e5fc18` and Forge code `a1d3b25ee01`. The unmodified desktop and Android builds succeeded before adapting Android packaging. The owner confirmed desktop startup. No gameplay changes.
 - Built the Android development package with JDK 17, Maven 3.8.1 and SDK 35. Verified the distinct installed ID, three provider authorities, version code 1, APK alignment, v2/v3 certificates and matching resource archive. The development build uses app-specific storage even on Android 8–10. See [release instructions](ANDROID_RELEASES.md).
 - GitHub draft release 505234169 was created. Upload pending network access to uploads.github.com at the time of this commit. No device was attached. Test installation alongside official Forge, save isolation, gameplay and an in-place Obtainium update before declaring device compatibility verified.
+
+## 2026-12-31 — Prepublication signing key replacement
+
+- Replaced the initial certificate from fda2cd48e00 before distributing the APK because the setup snapshot may contain the first key. Verified the new signature, package, provider authorities and version code. Use only the replacement certificate pinned in this commit.
+- GitHub draft 505234169 remains pending release asset authentication. The upload host is reachable but rejected the cloud credential with HTTP 401.
