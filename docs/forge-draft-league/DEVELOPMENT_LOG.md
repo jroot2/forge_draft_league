@@ -42,3 +42,8 @@ Do not start gameplay or interface changes before the baseline milestone is comp
 
 - Replaced the initial certificate from fda2cd48e00 before distributing the APK because the setup snapshot may contain the first key. Verified the new signature, package, provider authorities and version code. Use only the replacement certificate pinned in this commit.
 - GitHub draft 505234169 remains pending release asset authentication. The upload host is reachable but rejected the cloud credential with HTTP 401.
+
+## 2026-12-31 — GitHub Actions prerelease automation
+
+- Pushed workflow commit `673b00349ef` to android-baseline and android-release. [Run 52954822046](https://github.com/jroot2/forge_draft_league/actions/runs/52954822046) built the unsigned Android package and assets successfully. The signing step failed before publishing. The repository integration cannot provision Actions secrets (HTTP 403). Provision the two documented secrets with the replacement identity and re-run all jobs.
+- actionlint and Bash syntax checks passed. A simulated release using the signed APK and archive accepted matching SHA-256 digests and stopped on a mismatched digest. Real uploads and Obtainium installation are pending.
