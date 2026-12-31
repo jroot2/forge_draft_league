@@ -1,0 +1,80 @@
+name: Draft League Android prerelease
+on:
+  push:
+    branches: [android-release]
+concurrency:
+  group: draft-league-android
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'jroot2/forge_draft_league' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    outputs:
+      code: ${{ steps.version.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - id: version
+        run: echo "code=$(python3 tools/draft-league/next.py)" >> "$GITHUB_OUTPUT"
+      - name: Prepare Maven and Android SDK
+        run: |
+          file=apache-maven-3.8.1-bin.tar.gz
+          curl -fsSL "https://archive.apache.org/dist/maven/maven-3/3.8.1/binaries/$file" -o "$RUNNER_TEMP/$file"
+          echo "0ec48eb515d93f8515d4abe465570dfded6fa13a3ceb9aab8031428442d9912ec20f066b2afbf56964ffe1ceb56f80321b50db73cf77a0e2445ad0211fb8e38d  $RUNNER_TEMP/$file" | sha512sum -c
+          tar xf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/apache-maven-3.8.1/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+      - run: xvfb-run -a bash tools/draft-league/build.sh "${{ steps.version.outputs.code }}"
+      - run: bash tools/draft-league/resources.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            forge-gui-android/target/forge-dev-android-*.apk
+            forge-gui-android/target/assets.zip
+          retention-days: 1
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-${{ github.run_id }}-${{ github.run_attempt }}
+          path: forge-gui-android/target
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"'
+      - name: Sign with the pinned development identity
+        env:
+          STORE: ${{ secrets.DRAFT_KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.DRAFT_KEYSTORE_PASSWORD }}
+        run: |
+          set -eu
+          umask 077
+          export DRAFT_KEY_DIR
+          DRAFT_KEY_DIR=$(mktemp -d)
+          trap 'rm -rf "$DRAFT_KEY_DIR"' EXIT
+          printf '%s' "${STORE:?Missing DRAFT_KEYSTORE_BASE64}" | base64 --decode > "$DRAFT_KEY_DIR/draft.p12"
+          printf '%s' "${PASS:?Missing DRAFT_KEYSTORE_PASSWORD}" > "$DRAFT_KEY_DIR/password"
+          unset STORE PASS
+          bash tools/draft-league/sign.sh "${{ needs.build.outputs.code }}"
+      - name: Verify uploads and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/draft-league/publish.sh "${{ needs.build.outputs.code }}"
