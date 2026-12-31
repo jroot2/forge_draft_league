@@ -31,3 +31,9 @@ Do not start gameplay or interface changes before the baseline milestone is comp
 - [ ] Establish a reliable, repeatable upstream synchronisation and regression-testing workflow.
 
 **Next step:** verify and compile the unmodified desktop and Android baseline; record the actual results here.
+
+## 2026-12-31 — Android development baseline
+
+- Release candidate `android-v0.1.1-draft-dev` based on documentation commit `427f2e5fc18` and Forge code `a1d3b25ee01`. The unmodified desktop and Android builds succeeded before adapting Android packaging. The owner confirmed desktop startup. No gameplay changes.
+- Built the Android development package with JDK 17, Maven 3.8.1 and SDK 35. Verified the distinct installed ID, three provider authorities, version code 1, APK alignment, v2/v3 certificates and matching resource archive. The development build uses app-specific storage even on Android 8–10. See [release instructions](ANDROID_RELEASES.md).
+- GitHub draft release 505234169 was created. Upload pending network access to uploads.github.com at the time of this commit. No device was attached. Test installation alongside official Forge, save isolation, gameplay and an in-place Obtainium update before declaring device compatibility verified.

@@ -74,7 +74,9 @@ public class AssetsDownloader {
 
         String message;
         boolean connectedToInternet = Forge.getDeviceAdapter().isConnectedToInternet();
-        if (connectedToInternet) {
+        // Obtainium manages this distribution. Only fetch assets for the installed tag.
+        final boolean draftLeague = GuiBase.isAndroid() && versionString.endsWith("-draft-dev");
+        if (connectedToInternet && !draftLeague) {
             //currently for desktop/mobile-dev release on github
             final String releaseTag = Forge.getDeviceAdapter().getReleaseTag(GITHUB_RELEASES_ATOM);
             try {
@@ -229,7 +231,9 @@ public class AssetsDownloader {
 
         //allow deletion on Android 10 or if using app-specific directory
         boolean allowDeletion = Forge.androidVersion < 30 || GuiBase.isUsingAppDirectory();
-        final String assetBaseURL = isSnapshots ? snapsURL : releaseURL + versionString + "/";
+        final String assetBaseURL = draftLeague
+                ? "https://github.com/jroot2/forge_draft_league/releases/download/android-v" + versionString + "/"
+                : isSnapshots ? snapsURL : releaseURL + versionString + "/";
 
         //work out which files actually changed; stays null if this build has no manifest
         final IncrementalUpdater updater = new IncrementalUpdater(new File(ASSETS_DIR),

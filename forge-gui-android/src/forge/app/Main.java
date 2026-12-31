@@ -93,6 +93,10 @@ public class Main extends AndroidApplication {
     private ArrayList<String> gamepads;
     private AndroidClipboard androidClipboard;
     private boolean isMIUI;
+    private boolean isDraftLeague() {
+        return "forge.app.jroot2.draftleague".equals(getPackageName());
+    }
+
     private String ASSETS_DIR = "";
     private SharedPreferences sharedPreferences;
     private int mShortAnimationDuration;
@@ -510,7 +514,7 @@ public class Main extends AndroidApplication {
         int pid = android.os.Process.myPid();
         int uid = android.os.Process.myUid();
         //Android 11+ only uses app-specific storage, which needs no permission
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+        if (isDraftLeague() || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
             return true;
         try {
             return getBaseContext().checkPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE, pid, uid) == PackageManager.PERMISSION_GRANTED;
@@ -536,7 +540,13 @@ public class Main extends AndroidApplication {
             loadGame(hwInfo, "", "", false, adapter, permissiongranted, isTabletDevice, config, true, message);
             return;
         }
-        ASSETS_DIR = Build.VERSION.SDK_INT > Build.VERSION_CODES.Q ? getContext().getObbDir() + "/Forge/" : Environment.getExternalStorageDirectory() + "/Forge/";
+        // Never share the legacy /Forge directory, even on Android 8–10.
+        if (isDraftLeague()) {
+            File root = getExternalFilesDir(null);
+            ASSETS_DIR = new File(root == null ? getFilesDir() : root, "Forge").getAbsolutePath() + "/";
+        } else {
+            ASSETS_DIR = Build.VERSION.SDK_INT > Build.VERSION_CODES.Q ? getContext().getObbDir() + "/Forge/" : Environment.getExternalStorageDirectory() + "/Forge/";
+        }
         if (!FileUtil.ensureDirectoryExists(ASSETS_DIR)) {
             String message = getDeviceName() + "\n" + "Android " + Build.VERSION.RELEASE + "\n" + "RAM " + totalRAM + "MB" + "\n" + "LibGDX " + Version.VERSION + "\n" + "Can't access external storage\nPath: " + ASSETS_DIR;
             Main.this.setRequestedOrientation(Main.this.getResources().getConfiguration().orientation);
@@ -783,6 +793,11 @@ public class Main extends AndroidApplication {
 
         @Override
         public String getDownloadsDir() {
+            if (isDraftLeague()) {
+                File downloads = new File(ASSETS_DIR, "Downloads");
+                FileUtil.ensureDirectoryExists(downloads.getAbsolutePath());
+                return downloads.getAbsolutePath() + "/";
+            }
             return Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS) + "/";
         }
 
@@ -815,7 +830,7 @@ public class Main extends AndroidApplication {
                     return true;
                 } else {
                     Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
-                    intent.setData(PublicFileProvider.getUriForFile(getContext(), "com.mydomain.publicfileprovider", new File(filename)));
+                    intent.setData(PublicFileProvider.getUriForFile(getContext(), isDraftLeague() ? getPackageName() + ".publicfileprovider" : "com.mydomain.publicfileprovider", new File(filename)));
                     intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     startActivity(intent);
                     return true;
