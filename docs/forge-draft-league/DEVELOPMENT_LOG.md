@@ -114,3 +114,9 @@ Do not start gameplay or interface changes before the baseline milestone is comp
 
 - Owner explicitly approved publishing the experimental signed League APK via Obtainium for physical-device testing. Fast-forwarded `android-release` from `848220e75968` to the verified source commit `a15125bf0cbf` after confirming all three automated checks passed and signing/packaging workflows were unchanged.
 - [Android prerelease workflow 53183197078](https://github.com/jroot2/forge_draft_league/actions/runs/53183197078) started. APK and assets publication is pending; do not mark the release or actual Android playtest as verified until the workflow finishes. The test release is not final functional-parity approval.
+
+## 2027-01-01 — First League APK published and launched on Android
+
+- [Release workflow 53183197078](https://github.com/jroot2/forge_draft_league/actions/runs/53183197078) completed both build and release jobs successfully. Its signing logs verified package `forge.app.jroot2.draftleague`, version code 3, version `0.1.3-draft-dev`, pinned signing certificate and APK v2 signature. The workflow published [android-v0.1.3-draft-dev](https://github.com/jroot2/forge_draft_league/releases/tag/android-v0.1.3-draft-dev) with the verified matching assets archive.
+- Owner confirmed that the APK launches and League Mode is visible; has not yet started a League campaign. Mark installation/menu visibility confirmed, not campaign creation, gameplay, save/reload or overall parity.
+- Compared original Forge source baseline `a1d3b25ee013` against official `Card-Forge/forge` master: 16 new upstream commits touching 273 files. Compared the same baseline with our League feature branch: 94 changed files, 80 added. Three paths overlap: the Android POM, Android `forge/app/Main.java`, and shared `HostedMatch.java`. Overlap is not a merge-conflict result; the next sync should be staged and tested. No upstream merge was performed.
