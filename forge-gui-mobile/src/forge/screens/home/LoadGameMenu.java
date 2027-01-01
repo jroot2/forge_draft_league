@@ -14,6 +14,8 @@ import forge.screens.limited.LoadDraftScreen;
 import forge.screens.limited.LoadSealedScreen;
 import forge.screens.planarconquest.LoadConquestScreen;
 import forge.screens.rogue.RogueLoadScreen;
+import forge.screens.league.LeagueLoadScreen;
+import forge.gamemodes.league.LeagueMessages;
 import forge.screens.quest.LoadQuestScreen;
 
 public class LoadGameMenu extends FPopupMenu {
@@ -21,6 +23,7 @@ public class LoadGameMenu extends FPopupMenu {
         BoosterDraft("lblBoosterDraft", FSkinImage.MENU_DRAFT, LoadDraftScreen.class),
         SealedDeck("lblSealedDeck", FSkinImage.MENU_SEALED, LoadSealedScreen.class),
         QuestMode("lblQuestMode", FSkinImage.QUEST_ZEP, LoadQuestScreen.class),
+        LeagueMode("menu.league", FSkinImage.MENU_GAUNTLET, LeagueLoadScreen.class),
         PlanarConquest("lblPlanarConquest", FSkinImage.MENU_GALAXY, LoadConquestScreen.class),
         RogueCommander("lblRogueCommander", FSkinImage.QUEST_MAP, RogueLoadScreen.class),
         Gauntlet("lblGauntlet", FSkinImage.MENU_GAUNTLET, LoadGauntletScreen.class);
@@ -31,7 +34,7 @@ public class LoadGameMenu extends FPopupMenu {
 
         LoadGameScreen(final String caption0, final FImage icon0, final Class<? extends FScreen> screenClass0) {
             screenClass = screenClass0;
-            item = new FMenuItem(Forge.getLocalizer().getMessage(caption0), icon0, e -> {
+            item = new FMenuItem("menu.league".equals(caption0) ? LeagueMessages.get(caption0) : Forge.getLocalizer().getMessage(caption0), icon0, e -> {
                 open(true); //remove current screen from chain
                 setPreferredScreen(LoadGameScreen.this);
             });

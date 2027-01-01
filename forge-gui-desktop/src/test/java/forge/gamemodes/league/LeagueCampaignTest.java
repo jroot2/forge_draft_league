@@ -46,6 +46,14 @@ public class LeagueCampaignTest extends CardMockTestCase {
             Assert.assertTrue(l.open(out, 1).cards().isEmpty());
             Assert.assertEquals(l.packs(), League.START_PACKS + 1);
             CardEdition m10 = FModel.getMagicDb().getEditions().get("M10");
+            List<LeaguePackContents.Pull> preview = LeaguePackContents.of(m10);
+            Assert.assertFalse(preview.isEmpty());
+            Assert.assertTrue(preview.stream().allMatch(p -> p.getCard() != null && p.getPerPack() > 0));
+            Assert.assertTrue(preview.stream().anyMatch(p -> p.getCard().getName().equals("Lightning Bolt")));
+            Assert.assertEquals(l.packs(), League.START_PACKS + 1);
+            Assert.assertEquals(l.credits(), 0);
+            Assert.assertEquals(l.cards().countAll(), 0);
+            Assert.assertSame(LeaguePackContents.of(m10), preview);
             League.Opened opened = l.open(m10, 6);
             Assert.assertFalse(opened.cards().isEmpty());
             Assert.assertEquals(l.cards().countAll(), opened.cards().size());

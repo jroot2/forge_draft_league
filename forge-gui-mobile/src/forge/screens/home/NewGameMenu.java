@@ -17,6 +17,8 @@ import forge.screens.limited.NewSealedScreen;
 import forge.screens.planarconquest.NewConquestScreen;
 import forge.screens.quest.NewQuestScreen;
 import forge.screens.rogue.RogueLaunchScreen;
+import forge.screens.league.LeagueStartScreen;
+import forge.gamemodes.league.LeagueMessages;
 
 public class NewGameMenu extends FPopupMenu {
 
@@ -25,6 +27,7 @@ public class NewGameMenu extends FPopupMenu {
         BoosterDraft(Forge.getLocalizer().getMessageorUseDefault("lblBoosterDraft", "Booster Draft"), FSkinImage.MENU_DRAFT, NewDraftScreen.class),
         SealedDeck(Forge.getLocalizer().getMessageorUseDefault("lblSealedDeck", "Sealed Deck"), FSkinImage.MENU_SEALED, NewSealedScreen.class),
         QuestMode(Forge.getLocalizer().getMessageorUseDefault("lblQuestMode", "Quest Mode"), FSkinImage.QUEST_ZEP, NewQuestScreen.class),
+        LeagueMode(LeagueMessages.get("menu.league"), FSkinImage.MENU_GAUNTLET, LeagueStartScreen.class),
         PuzzleMode(Forge.getLocalizer().getMessageorUseDefault("lblPuzzleMode", "Puzzle Mode"), FSkinImage.MENU_PUZZLE, PuzzleScreen.class),
         PlanarConquest(Forge.getLocalizer().getMessageorUseDefault("lblPlanarConquest", "Planar Conquest"), FSkinImage.MENU_GALAXY, NewConquestScreen.class),
         RogueCommander(Forge.getLocalizer().getMessageorUseDefault("lblRogueCommander", "Rogue Commander"), FSkinImage.QUEST_MAP, RogueLaunchScreen.class),

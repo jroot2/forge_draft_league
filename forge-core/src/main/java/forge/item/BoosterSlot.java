@@ -21,6 +21,13 @@ public class BoosterSlot {
         return slotName;
     }
 
+    /** Read-only description for pack previews; drawing a card still uses replaceSlot(). */
+    public String getBaseRarity() { return baseRarity; }
+
+    public java.util.Map<Float, String> getReplacementThresholds() {
+        return java.util.Collections.unmodifiableMap(slotPercentages);
+    }
+
     public static BoosterSlot parseSlot(final String slotName, final List<String> contents) {
         return new BoosterSlot(slotName, contents);
     }
