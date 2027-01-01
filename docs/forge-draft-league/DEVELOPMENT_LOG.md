@@ -52,3 +52,8 @@ Do not start gameplay or interface changes before the baseline milestone is comp
 
 - The cloud secret was active, but the GitHub API reported the same integration ID and HTTP 403 for Actions secret access. No key was transferred. Revoke the temporary token.
 - Added Setup-Forge.ps1 for the owner to run locally with GitHub CLI. It checks the replacement certificate and release branch 673b00349ef, refuses to overwrite existing signing secrets, and requests a full rerun of 52954822046. Verified the certificate with PowerShell 7 and tested provisioning and overwrite refusal with a simulated CLI. The live release is pending.
+
+## 2027-01-01 — Android baseline published
+
+- [GitHub Actions attempt 2](https://github.com/jroot2/forge_draft_league/actions/runs/52954822046/attempts/2) built, signed and published [0.1.1-draft-dev](https://github.com/jroot2/forge_draft_league/releases/tag/android-v0.1.1-draft-dev) from 673b00349ef. The owner provisioned the signing secrets with the Windows helper.
+- Downloaded both public files and verified their SHA-256 digests, matching build timestamps, ZIP integrity, APK v2/v3 signatures, pinned certificate, package forge.app.jroot2.draftleague and code 1. The next code resolves to 2. Device installation alongside official Forge, save isolation, gameplay and an in-place Obtainium update still need testing.
