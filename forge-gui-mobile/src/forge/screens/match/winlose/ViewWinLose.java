@@ -132,7 +132,11 @@ public class ViewWinLose extends FOverlay implements IWinLoseView<FButton> {
         default: // will catch it after switch
             break;
         }
-        if (control == null) {
+        final forge.gamemodes.league.LeagueMatchSession session = replay ? null : forge.gamemodes.league.LeagueMatchSession.forGame(game0);
+        if (session != null) {
+            control = new LeagueWinLose(this, game0, session);
+            btnRestart.setEnabled(false);
+        } else if (control == null) {
             control = new ControlWinLose(this, game0);
         }
 

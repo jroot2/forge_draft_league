@@ -444,6 +444,8 @@ public class MatchController extends NetworkGuiGame {
 
     @Override
     public void finishGame() {
+        final forge.gamemodes.league.LeagueMatchSession league = forge.gamemodes.league.LeagueMatchSession.forGame(getGameView());
+        if (league != null && league.isReturning()) return;
         if (Forge.isMobileAdventureMode) {
             if (Config.instance().getSettingData().disableWinLose) {
                 MatchController.writeMatchPreferences();

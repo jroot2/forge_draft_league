@@ -105,7 +105,11 @@ public class ViewWinLose implements IWinLoseView<FButton> {
             default: // will catch it after switch
                 break;
         }
-        if (null == control) {
+        final forge.gamemodes.league.LeagueMatchSession session = replay ? null : forge.gamemodes.league.LeagueMatchSession.forGame(game0);
+        if (session != null) {
+            control = new LeagueWinLose(this, game0, matchUI, session);
+            btnRestart.setEnabled(false);
+        } else if (null == control) {
             control = new ControlWinLose(this, game0, matchUI);
         }
         this.control = control;
@@ -188,7 +192,7 @@ public class ViewWinLose implements IWinLoseView<FButton> {
             if (!puzzle) {
                 pnlButtons.add(btnContinue, constraints);
             }
-            pnlButtons.add(btnRestart, constraints);
+            if (session == null) pnlButtons.add(btnRestart, constraints);
         }
         pnlButtons.add(btnQuit, constraints);
         if (lblQuitHint.isVisible()) {

@@ -1045,6 +1045,8 @@ public final class CMatchUI
 
     @Override
     public void finishGame() {
+        final forge.gamemodes.league.LeagueMatchSession league = forge.gamemodes.league.LeagueMatchSession.forGame(getGameView());
+        if (league != null && league.isReturning()) return;
         hideAffectedCards();
         FloatingZone.closeAll(); //ensure floating card areas cleared and closed after the game
         selectionZonesShown.clear();

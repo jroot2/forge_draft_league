@@ -425,6 +425,8 @@ public abstract class AbstractGuiGame implements IGuiGame, IMayViewCards {
             return true;
         }
         if (gameView.isGameOver()) {
+            final forge.gamemodes.league.LeagueMatchSession session = forge.gamemodes.league.LeagueMatchSession.forGame(gameView);
+            if (session != null) { session.requestReturn(); return false; }
             return true;
         }
         if (hasLocalPlayers()) {

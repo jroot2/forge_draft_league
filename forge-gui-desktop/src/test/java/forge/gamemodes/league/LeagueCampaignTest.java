@@ -100,12 +100,37 @@ public class LeagueCampaignTest extends CardMockTestCase {
             LeagueSeason.Fixture other = again.season().day(0, 0).stream()
                     .filter(f -> !f.has(LeagueSeason.YOU)).findFirst().orElseThrow();
             Assert.assertTrue(java.util.Arrays.equals(again.simulated(other), l.simulated(other)));
-            League.Payout win = again.finish(new LeagueMatch(1, 0), again.deck());
+            // The session cannot pay twice, retry a failed engine result, or settle a later day's fixture.
+            LeagueFixtureSettlement stale = new LeagueFixtureSettlement(again, again.myMatch(), again.deck());
+            LeagueFixtureSettlement failure = new LeagueFixtureSettlement(again, again.myMatch(), again.deck());
+            Assert.assertEquals(failure.failed().status(), LeagueMatchSession.Status.FAILED);
+            Assert.assertSame(failure.played(new LeagueMatch(1, 0)), failure.result());
+            Assert.assertFalse(again.myMatch().played());
+            LeagueFixtureSettlement watch = new LeagueFixtureSettlement(again, other, null);
+            int[] predicted = again.simulated(other);
+            Assert.assertEquals(watch.simulate().status(), LeagueMatchSession.Status.SIMULATED);
+            LeagueSeason.Fixture recorded = again.season().day(0, 0).get(other.game());
+            Assert.assertEquals(recorded.homeGames(), predicted[0]);
+            Assert.assertEquals(recorded.awayGames(), predicted[1]);
+            Assert.assertSame(watch.watched(0, 1), watch.result());
+            LeagueSeason.Fixture watchedFixture = again.season().day(0, 0).stream()
+                    .filter(f -> !f.played() && !f.has(LeagueSeason.YOU)).findFirst().orElseThrow();
+            LeagueFixtureSettlement actualWatch = new LeagueFixtureSettlement(again, watchedFixture, null);
+            Assert.assertEquals(actualWatch.watched(1, 0).status(), LeagueMatchSession.Status.WATCHED);
+            Assert.assertSame(actualWatch.simulate(), actualWatch.result());
+            LeagueFixtureSettlement player = new LeagueFixtureSettlement(again, again.myMatch(), again.deck());
+            LeagueMatchSession.Result winResult = player.played(new LeagueMatch(1, 0));
+            Assert.assertEquals(winResult.status(), LeagueMatchSession.Status.PLAYED);
+            League.Payout win = winResult.payout();
             Assert.assertNotNull(win);
             Assert.assertEquals(win.credits(), 60);
             Assert.assertEquals(win.packs(), 1);
             int credits = again.credits(), packs = again.packs();
             Assert.assertNull(again.finish(new LeagueMatch(1, 0), null));
+            Assert.assertEquals(again.credits(), credits);
+            Assert.assertEquals(again.packs(), packs);
+            Assert.assertSame(player.played(LeagueMatch.lost(0, false)), winResult);
+            Assert.assertEquals(stale.played(new LeagueMatch(1, 0)).status(), LeagueMatchSession.Status.STALE);
             Assert.assertEquals(again.credits(), credits);
             Assert.assertEquals(again.packs(), packs);
             int days = 0;

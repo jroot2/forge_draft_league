@@ -20,6 +20,7 @@ import forge.game.event.MatchEventSubgameStart;
 import forge.game.player.Player;
 import forge.game.player.PlayerView;
 import forge.game.player.RegisteredPlayer;
+import forge.gamemodes.league.LeagueMatchSession;
 import forge.gamemodes.net.NetworkGameEventListener;
 import forge.gamemodes.net.ProtocolGuiGame;
 import forge.gamemodes.net.server.HostingServer;
@@ -52,6 +53,10 @@ import java.util.stream.Collectors;
 
 public class HostedMatch {
     private Match match;
+    private LeagueMatchSession leagueSession;
+
+    /** Only the League launcher installs a fixture session. */
+    public void setLeagueSession(final LeagueMatchSession session) { leagueSession = session; }
     private Game game;
     private String title;
     private MusicPlaylist matchPlaylist = null;
@@ -179,11 +184,16 @@ public class HostedMatch {
     }
 
     public void continueMatch() {
+        if (leagueSession != null) {
+            if (leagueSession.isReturning() || leagueSession.result() != null) return;
+            if (!leagueSession.isEngineFinished()) { leagueSession.deferContinue(); return; }
+        }
         endCurrentGame();
         startGame();
     }
 
     public void restartMatch() {
+        if (leagueSession != null) return; // a fixture is not a replayable casual match
         endCurrentGame();
         startMatch(match.getRules(), null, match.getPlayers(), this.guis, this.matchPlaylist);
     }
@@ -193,6 +203,7 @@ public class HostedMatch {
         SoundSystem.instance.setBackgroundMusic(this.matchPlaylist == null ? MusicPlaylist.MATCH : this.matchPlaylist);
 
         game = match.createGame();
+        if (leagueSession != null) leagueSession.gameCreated(game);
         //game.EXPERIMENTAL_RESTORE_SNAPSHOT = FModel.getPreferences().getPrefBoolean(FPref.MATCH_EXPERIMENTAL_RESTORE);
         game.AI_TIMEOUT = FModel.getPreferences().getPrefInt(FPref.MATCH_AI_TIMEOUT);
         game.AI_FLAT_MONTE_CARLO = FModel.getPreferences().getPrefBoolean(FPref.MATCH_AI_FLAT_MONTE_CARLO);
@@ -315,12 +326,9 @@ public class HostedMatch {
 
         // It's important to run match in a different thread to allow GUI inputs to be invoked from inside game. 
         // Game is set on pause while gui player takes decisions
+        final Game currentGame = game;
+        final LeagueMatchSession fixtureSession = leagueSession;
         game.getAction().invoke(() -> {
-            // Capture the current game in a local so this lambda keeps operating on the
-            // game it started even if another thread (e.g. the EDT handling a player's
-            // "quit"/"continue" decision via addNextGameDecision -> endCurrentGame())
-            // concurrently clears the `game` field while match.startGame() is wrapping up.
-            final Game currentGame = game;
 
             if (humanCount == 0) {
                 // Create FControlGamePlayback in game thread to allow pausing
@@ -335,6 +343,12 @@ public class HostedMatch {
             } catch (final RuntimeException | Error ex) {
                 if (replay != null) {
                     replay.abort();
+                }
+                if (fixtureSession != null && ex instanceof RuntimeException) {
+                    ex.printStackTrace();
+                    fixtureSession.engineFailed();
+                    FThreads.invokeInEdtNowOrLater(this::finishLeagueMatch);
+                    return;
                 }
                 throw ex;
             }
@@ -360,6 +374,25 @@ public class HostedMatch {
 
             // After game is over...
             isMatchOver = match.isMatchOver();
+            if (fixtureSession != null) {
+                try {
+                    fixtureSession.gameFinished(currentGame);
+                } catch (RuntimeException ex) {
+                    ex.printStackTrace();
+                    fixtureSession.engineFailed();
+                }
+                FThreads.invokeInEdtNowOrLater(() -> {
+                    if (leagueSession != fixtureSession || game != currentGame) return;
+                    if (fixtureSession.isReturning()) finishLeagueMatch();
+                    else if (fixtureSession.takeContinue()) continueMatch();
+                    else if (humanCount == 0 && !isMatchOver) {
+                        FThreads.delayInEDT(3000, () -> {
+                            if (leagueSession == fixtureSession && game == currentGame && !fixtureSession.isReturning()) continueMatch();
+                        });
+                    }
+                });
+                return; // spectators in either League format wait on the final result screen
+            }
             if (humanCount == 0) {
                 // ... if no human players, let AI decide next game
                 if (currentGame.getRules().getGameType() == GameType.Constructed) {
@@ -440,6 +473,36 @@ public class HostedMatch {
         });
     }
 
+    /** Route an explicit League quit through settlement before closing the GUI. */
+    public void quitLeagueMatch() {
+        final LeagueMatchSession session = leagueSession;
+        if (session == null) return;
+        final Game current = game;
+        session.quit(current);
+        if (current == null || session.isEngineFinished()) {
+            finishLeagueMatch();
+        } else if (!current.isGameOver()) {
+            // A spectator can leave mid-game. Resume playback and terminate the native game;
+            // the fixture has already been resolved using the deterministic League simulation.
+            if (playbackControl != null) playbackControl.onGameStopRequested();
+            current.getAction().invoke(() -> {
+                if (!current.isGameOver()) current.setGameOver(GameEndReason.Draw);
+            });
+        }
+    }
+
+    public void finishLeagueMatch() {
+        final LeagueMatchSession session = leagueSession;
+        if (session == null) return;
+        try {
+            endCurrentGame();
+            isMatchOver = true;
+        } finally {
+            leagueSession = null;
+            session.returnToLeague();
+        }
+    }
+
     public void endCurrentGame() {
         if (game == null) { return; }
         boolean isMatchOver = game.getView().isMatchOver();
@@ -460,7 +523,7 @@ public class HostedMatch {
             humanController.getYieldController().clearAutoYields();
 
             //conceded
-            if (humanCount > 0 || !GuiBase.getInterface().isLibgdxPort() || !isMatchOver) {
+            if (leagueSession != null || humanCount > 0 || !GuiBase.getInterface().isLibgdxPort() || !isMatchOver) {
                 humanController.getGui().afterGameEnd();
             }
             humanController.getGui().updateDayTime(null);
@@ -570,6 +633,13 @@ public class HostedMatch {
     }
 
     private synchronized void addNextGameDecision(final PlayerControllerHuman controller, final NextGameDecision decision) {
+        if (leagueSession != null) {
+            if (decision == NextGameDecision.QUIT) {
+                FThreads.invokeInEdtNowOrLater(this::quitLeagueMatch);
+                return;
+            }
+            if (decision == NextGameDecision.NEW) return;
+        }
         if (decision == NextGameDecision.QUIT) {
             FThreads.invokeInEdtNowOrLater(() -> {
                 endCurrentGame();
