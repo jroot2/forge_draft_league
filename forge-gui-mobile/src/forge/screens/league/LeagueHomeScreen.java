@@ -11,6 +11,7 @@ import forge.gamemodes.league.LeagueSeason.Fixture;
 import forge.toolbox.FButton;
 import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Collectors;
 
 final class LeagueHomeScreen extends LeaguePage {
     private final League league;
@@ -59,7 +60,7 @@ final class LeagueHomeScreen extends LeaguePage {
 
         heading(t("league.header", LeagueText.division(shown)));
         button(LeagueText.division(shown), () -> pick(t("league.table.name"),
-                IntStream.range(0, LeagueSeason.DIVISIONS).boxed().toList(), LeagueText::division,
+                IntStream.range(0, LeagueSeason.DIVISIONS).boxed().collect(Collectors.toList()), LeagueText::division,
                 d -> { shown = d; refresh(); }));
         table(league, shown, this::rival);
         heading(t("league.missions"));

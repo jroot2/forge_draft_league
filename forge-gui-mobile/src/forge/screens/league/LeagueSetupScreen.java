@@ -15,6 +15,7 @@ import forge.toolbox.FButton;
 import forge.toolbox.FCheckBox;
 import forge.toolbox.FOptionPane;
 import java.util.*;
+import java.util.stream.Collectors;
 
 final class LeagueSetupScreen extends LeaguePage {
     private boolean commander, three, alchemy;
@@ -92,7 +93,7 @@ final class LeagueSetupScreen extends LeaguePage {
             button(t("ascent.pool.set") + " · " + t("ascent.pool.picked", sets.size()), () ->
                     Forge.openScreen(new LeagueSetPickerScreen(t("ascent.pool.set"), LeaguePool.editions(false, alchemy), sets,
                             picked -> { sets = new LinkedHashSet<>(picked); changed(); })));
-            List<String> names = sets.stream().map(LeagueSetupScreen::setName).toList();
+            List<String> names = sets.stream().map(LeagueSetupScreen::setName).collect(Collectors.toList());
             text(String.join(", ", names));
             FButton less = btn("−", () -> { randomCount--; refresh(); });
             FButton more = btn("+", () -> { randomCount++; refresh(); });

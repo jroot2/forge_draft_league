@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /** Native Forge widgets shared by the League pages. No game state is stored in the widgets. */
 abstract class LeaguePage extends FScreen {
@@ -118,7 +119,7 @@ abstract class LeaguePage extends FScreen {
     }
     static void message(String title, String message) { FOptionPane.showMessageDialog(message, title); }
     static String missions(List<LeagueMission> missions) {
-        return String.join("\n", missions.stream().map(m -> LeagueText.mission(m) + " — " + LeagueText.prize(m)).toList());
+        return String.join("\n", missions.stream().map(m -> LeagueText.mission(m) + " — " + LeagueText.prize(m)).collect(Collectors.toList()));
     }
     static void celebrate(List<LeagueMission> done) {
         if (done != null && !done.isEmpty()) message(t("league.missions.done.title"), missions(done));

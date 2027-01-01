@@ -10,6 +10,7 @@ import forge.toolbox.FTextField;
 import forge.util.CardTranslation;
 import java.util.*;
 import java.util.stream.IntStream;
+import java.util.stream.Collectors;
 
 final class LeagueCraftScreen extends LeaguePage {
     private final League league;
@@ -99,7 +100,7 @@ final class LeagueCraftScreen extends LeaguePage {
 
     private void mark(PaperCard card) {
         int spare = LeagueCraft.spare(league, card);
-        pick(name(card), IntStream.rangeClosed(0, spare).boxed().toList(),
+        pick(name(card), IntStream.rangeClosed(0, spare).boxed().collect(Collectors.toList()),
                 count -> t("league.craft.copies", count, spare) + " · " + t("league.craft.gives", count * LeagueCraft.gain(card.getRarity())),
                 count -> { marks.set(card, count, spare); refresh(); });
     }

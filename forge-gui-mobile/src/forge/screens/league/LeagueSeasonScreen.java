@@ -4,6 +4,7 @@ import forge.Forge;
 import forge.card.CardEdition;
 import forge.gamemodes.league.*;
 import java.util.*;
+import java.util.stream.Collectors;
 
 final class LeagueSeasonScreen extends LeaguePage {
     private final League league;
@@ -51,13 +52,13 @@ final class LeagueSeasonScreen extends LeaguePage {
             if (next != null) button(t("league.newSet.none"), () -> { league.setNextSet(null); refresh(); });
         }
         List<LeagueSetRotation.Option> options = league.rotation();
-        retire.retainAll(options.stream().map(o -> o.edition().getCode()).toList());
+        retire.retainAll(options.stream().map(o -> o.edition().getCode()).collect(Collectors.toList()));
         if (!options.isEmpty()) {
             heading(t("rotation.title"));
             text(t("rotation.league", t("rotation.marked")));
             text(t("rotation.now", league.pool().codes().size(), league.retired().size()));
             button(t("rotation.go", retire.size()), () -> Forge.openScreen(
-                    new LeagueSetPickerScreen(t("rotation.title"), options.stream().map(LeagueSetRotation.Option::edition).toList(),
+                    new LeagueSetPickerScreen(t("rotation.title"), options.stream().map(LeagueSetRotation.Option::edition).collect(Collectors.toList()),
                             retire, picked -> { retire = new LinkedHashSet<>(picked); refresh(); })));
             for (LeagueSetRotation.Option o : options) {
                 if (retire.contains(o.edition().getCode())) text(edition(o.edition()) + " · " + t("rotation.owned", o.owned()));

@@ -8,6 +8,7 @@ import forge.item.PaperCard;
 import forge.toolbox.FButton;
 import forge.util.CardTranslation;
 import java.util.List;
+import java.util.stream.Collectors;
 
 final class LeaguePacksScreen extends LeaguePage {
     private final League league;
@@ -72,7 +73,7 @@ final class LeaguePacksScreen extends LeaguePage {
                         forge.toolbox.FCheckBox filter = addRow(new forge.toolbox.FCheckBox(t("league.craft.missing"), missing));
                         filter.setCommand(ev -> { missing = filter.isSelected(); refresh(); });
                         button(loc("lblSearch", "Search"), () -> pick(t("shop.preview.search"), pulls.stream()
-                                        .filter(p -> !missing || league.cards().countByName(p.getCard().getName()) == 0).toList(),
+                                        .filter(p -> !missing || league.cards().countByName(p.getCard().getName()) == 0).collect(Collectors.toList()),
                                 p -> CardTranslation.getTranslatedName(p.getCard().getName()) + " · " + odds(p), p -> CardZoom.show(p.getCard())));
                         for (LeaguePackContents.Pull p : pulls) {
                             int owned = league.cards().countByName(p.getCard().getName());

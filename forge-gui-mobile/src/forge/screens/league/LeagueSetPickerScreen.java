@@ -6,6 +6,7 @@ import forge.toolbox.FCheckBox;
 import forge.toolbox.FTextField;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /** Persistent multi-selection: filtering does not discard checked sets. */
 final class LeagueSetPickerScreen extends LeaguePage {
@@ -30,7 +31,7 @@ final class LeagueSetPickerScreen extends LeaguePage {
         List<CardEdition> visible = editions.stream().filter(e -> {
             String name = edition(e) + " " + (e.getDate() == null ? "" : new java.text.SimpleDateFormat("yyyy").format(e.getDate()));
             return name.toLowerCase(Locale.ROOT).contains(query.trim().toLowerCase(Locale.ROOT));
-        }).toList();
+        }).collect(Collectors.toList());
         buttons(btn(t("ascent.pool.selectAll"), () -> { visible.forEach(e -> selected.add(e.getCode())); refresh(); }),
                 btn(t("ascent.pool.selectNone"), () -> { selected.clear(); refresh(); }));
         button(loc("lblOK", "OK"), () -> {
