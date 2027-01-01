@@ -62,3 +62,10 @@ Do not start gameplay or interface changes before the baseline milestone is comp
 
 - [Run 53142672891](https://github.com/jroot2/forge_draft_league/actions/runs/53142672891) published [0.1.2-draft-dev](https://github.com/jroot2/forge_draft_league/releases/tag/android-v0.1.2-draft-dev) from 848220e7596 with unchanged application code. Verified both public download digests, matching package ID and signing certificate, code increase from 1 to 2, matching card archive entries and no data directory in assets.zip.
 - The owner confirmed that the in-place Obtainium update from 0.1.1-draft-dev to 0.1.2-draft-dev preserved the changed preferences and saved draft on their Android device.
+
+## 2027-01-01 — League Mode reference and model port
+
+- Owner approved a faithful port of current NeoForge League Mode; six divisions, not four. Pinned reference commit `733046513701537275dcf2f133f7a627fb66bcec` in [League_Mode_Design.md](League_Mode_Design.md).
+- Created feature branch `feature/league-mode` from the Android baseline `c831be033890`. First implementation commit [`623eecdbf82a`](https://github.com/jroot2/forge_draft_league/commit/623eecdbf82aadb62713da81bcb8f5fa2f0d12bb): three shared League source models (season, rivals, news), origin attribution, headless regression checks, TestNG wrapper, and direct dependency inventory in [League_Porting_Audit.md](League_Porting_Audit.md). No gameplay logic changes in these imported models.
+- Local OpenJDK 21 compiler in source/target 17 mode: standalone tests passed 400 simulated seasons, 50 tie-break schedules, save/load, duplicate result protection, rival history and strength, and news. Full Java 17/21 Maven build, Android build and device validation are not yet verified for this branch. Existing APK unchanged. No League entry in the UI yet.
+- Next: trace pool/deck helpers and port League campaign, match, mission and economy logic with the remaining reference checks. Do not merge or publish an APK until reviewed and verified.
