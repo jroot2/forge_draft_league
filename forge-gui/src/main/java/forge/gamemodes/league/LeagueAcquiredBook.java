@@ -6,6 +6,12 @@
 package forge.gamemodes.league;
 
 import java.io.File;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -96,7 +102,14 @@ public class LeagueAcquiredBook {
             return;
         }
         try {
-            for (final String line : Files.readAllLines(f.toPath(), StandardCharsets.UTF_8)) {
+            final List<String> lines = new ArrayList<>();
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    lines.add(line);
+                }
+            }
+            for (final String line : lines) {
                 final String[] p = line.split("\t", 3);
                 if (p.length == 3) {
                     try {
@@ -123,7 +136,12 @@ public class LeagueAcquiredBook {
         try {
             f.getParentFile().mkdirs();
             final File tmp = new File(f.getPath() + ".tmp");
-            Files.write(tmp.toPath(), lines, StandardCharsets.UTF_8);
+            try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(tmp), StandardCharsets.UTF_8))) {
+                for (String line : lines) {
+                    writer.write(line);
+                    writer.newLine();
+                }
+            }
             Files.move(tmp.toPath(), f.toPath(),
                     java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             dirty = false;

@@ -21,7 +21,6 @@ import forge.deck.DeckFormat;
 import forge.deck.DeckSection;
 import forge.deck.DeckgenUtil;
 import forge.gamemodes.limited.CardThemedCommanderDeckBuilder;
-import forge.gamemodes.quest.QuestEventDifficulty;
 import forge.item.PaperCard;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
@@ -45,9 +44,9 @@ final class LeagueCommanderDecks {
     /** Cuantas del tema de un comandante sin matriz entran primero (ver CommanderTheme). */
     private static final int THEME = 40;
 
-    public static Deck deckFor(final PaperCard cmd, final QuestEventDifficulty tier) {
+    public static Deck deckFor(final PaperCard cmd, final LeagueDecks.Tier tier) {
         try {
-            if (tier == QuestEventDifficulty.EXPERT) {
+            if (tier == LeagueDecks.Tier.EXPERT) {
                 // Lo que Forge queria dar y no daba: su generador bueno, con
                 // el bracket maximo de las preferencias.
                 try {

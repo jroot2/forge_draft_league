@@ -60,6 +60,10 @@ Standalone model check: compiled LeagueSeason, LeagueRival, LeagueNews and Leagu
 - Native adapters: use Forge's card database and booster products, native preferred art and custom-card flag, with League-specific default-off settings for remembering art and inserting custom cards in boosters. No NeoForge custom editor or settings UI is imported. Native integration with saved art and custom cards requires behavioral tests. Pool warning keys remain placeholders for the upcoming native localization mapping. No UI, campaign controller, collection economy or match callback yet.
 - Local checks: parsed all 25 affected/existing League and preferences/test source files with Java 17 syntax; compiled and executed the original first-slice standalone checks and new acquisition ledger checks, including rebase, additions, removals, reacquisition, malformed rows and file round-trip. Passed. Added TestNG tests for power thresholds and actual DB pool selection/printing/basic ownership; full remote compilation and test execution pending. No APK or release branch changed.
 
+## Second slice build corrections
+
+Java 17 compiled the shared source at c17bf4e2e1c0, but one test failed while initializing unrelated Quest preferences. Java 21 was cancelled. The iOS link audit rejected two Files methods; web GUI passed. Corrected those issues with a private League generation tier enum (identical original thresholds) and buffered UTF-8 I/O (same ledger representation and replacement). Standalone ledger checks again passed; remote retest pending.
+
 ## Next implementation work
 
 Port the shared League campaign/match/mission/economy model. Extend the original headless tests to cover creation, collection, match results, simulation, missions, seasons and saves before exposing the mode in native screens. Complete the original mode rather than adopting the first slice as a reduced feature set.

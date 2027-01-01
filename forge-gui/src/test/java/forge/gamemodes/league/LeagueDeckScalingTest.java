@@ -1,6 +1,5 @@
 package forge.gamemodes.league;
 
-import forge.gamemodes.quest.QuestEventDifficulty;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -18,9 +17,9 @@ public class LeagueDeckScalingTest {
         Assert.assertEquals(LeagueDecks.weakShare(0), 0.7);
         Assert.assertEquals(LeagueDecks.weakShare(44), 0.375);
         Assert.assertEquals(LeagueDecks.weakShare(88), 0.0);
-        Assert.assertEquals(LeagueDecks.tierFor(21.99), QuestEventDifficulty.EASY);
-        Assert.assertEquals(LeagueDecks.tierFor(22), QuestEventDifficulty.MEDIUM);
-        Assert.assertEquals(LeagueDecks.tierFor(48), QuestEventDifficulty.HARD);
-        Assert.assertEquals(LeagueDecks.tierFor(78), QuestEventDifficulty.EXPERT);
+        Assert.assertEquals(LeagueDecks.tierFor(21.99), LeagueDecks.Tier.EASY);
+        Assert.assertEquals(LeagueDecks.tierFor(22), LeagueDecks.Tier.MEDIUM);
+        Assert.assertEquals(LeagueDecks.tierFor(48), LeagueDecks.Tier.HARD);
+        Assert.assertEquals(LeagueDecks.tierFor(78), LeagueDecks.Tier.EXPERT);
     }
 }

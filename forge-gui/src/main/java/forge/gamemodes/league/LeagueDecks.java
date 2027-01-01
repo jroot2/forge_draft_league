@@ -25,7 +25,6 @@ import forge.deck.Deck;
 import forge.deck.DeckFormat;
 import forge.deck.DeckSection;
 import forge.gamemodes.limited.CardRanker;
-import forge.gamemodes.quest.QuestEventDifficulty;
 import forge.item.PaperCard;
 import forge.model.FModel;
 
@@ -40,6 +39,9 @@ import forge.model.FModel;
  * mazos de 40, asi que el de 60 es este.
  */
 public final class LeagueDecks {
+
+    /** Same four generator tiers, independent of Quest-specific settings. */
+    enum Tier { EASY, MEDIUM, HARD, EXPERT }
 
     private static final byte[] COLOURS = {MagicColor.WHITE, MagicColor.BLUE, MagicColor.BLACK, MagicColor.RED,
             MagicColor.GREEN};
@@ -77,9 +79,9 @@ public final class LeagueDecks {
         return Math.max(0, 62 - power) * 0.55;
     }
 
-    static QuestEventDifficulty tierFor(final double power) {
-        return power < 22 ? QuestEventDifficulty.EASY : power < 48 ? QuestEventDifficulty.MEDIUM
-                : power < 78 ? QuestEventDifficulty.HARD : QuestEventDifficulty.EXPERT;
+    static Tier tierFor(final double power) {
+        return power < 22 ? Tier.EASY : power < 48 ? Tier.MEDIUM
+                : power < 78 ? Tier.HARD : Tier.EXPERT;
     }
 
     /** El mazo de ese rival con la fuerza que tiene ahora, o null si no ha salido. */
