@@ -125,3 +125,8 @@ Do not start gameplay or interface changes before the baseline milestone is comp
 
 - Owner requested a sky-blue background with five Magic colour dots. Implemented an original five-dot arrangement (white, blue, charcoal, red and green) as fork-specific adaptive and legacy vector resources, with a monochrome layer for themed icons. No upstream icon assets were replaced. The manifest now points to the fork-specific resource; package ID, signing, data paths and game UI are unchanged.
 - Icon resources and references checked statically; APK compilation and on-device launcher appearance remain unverified. No release ref or published APK updated by this change. Include in the next approved test prerelease.
+
+## 2027-01-01 — Approved vintage launcher icon
+
+- Owner approved the new original, textured ochre icon: a black perimeter, darker ochre surround, blue-rimmed circular centre and five muted colour dots. Replaced the previous sky-blue placeholder in the fork-specific resources only. The approved artwork was resized to a 192 px standalone bitmap and a 432 px adaptive layer containing the 288 px visible artwork area with dark padding, preserving the circular rim under Android's masks; updated the themed-icon silhouette to match. The manifest, original Forge assets, application ID, gameplay and signing were not changed.
+- Validated the PNG dimensions, resource linkage, and central adaptive crop locally. The Android SDK is not installed here; full Android CI and physical launcher verification are pending. No signed prerelease or release branch update was initiated.
