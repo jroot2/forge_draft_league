@@ -57,3 +57,8 @@ Do not start gameplay or interface changes before the baseline milestone is comp
 
 - [GitHub Actions attempt 2](https://github.com/jroot2/forge_draft_league/actions/runs/52954822046/attempts/2) built, signed and published [0.1.1-draft-dev](https://github.com/jroot2/forge_draft_league/releases/tag/android-v0.1.1-draft-dev) from 673b00349ef. The owner provisioned the signing secrets with the Windows helper.
 - Downloaded both public files and verified their SHA-256 digests, matching build timestamps, ZIP integrity, APK v2/v3 signatures, pinned certificate, package forge.app.jroot2.draftleague and code 1. The next code resolves to 2. Device installation alongside official Forge, save isolation, gameplay and an in-place Obtainium update still need testing.
+
+## 2027-01-01 — In-place update test
+
+- [Run 53142672891](https://github.com/jroot2/forge_draft_league/actions/runs/53142672891) published [0.1.2-draft-dev](https://github.com/jroot2/forge_draft_league/releases/tag/android-v0.1.2-draft-dev) from 848220e7596 with unchanged application code. Verified both public download digests, matching package ID and signing certificate, code increase from 1 to 2, matching card archive entries and no data directory in assets.zip.
+- The owner saved a draft and changed preferences before updating. Confirm both persist after the in-place update and relaunch on the device.
