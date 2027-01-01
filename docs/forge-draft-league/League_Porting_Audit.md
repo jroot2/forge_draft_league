@@ -15,16 +15,16 @@ Put shared game-mode behavior in `forge-gui/src/main/java/forge/gamemodes/league
 | LeagueSeason | Six divisions, round-robin, standings, ties, playoffs, save maps | Ported (namespace only), standalone tests pass |
 | LeagueRival | Rival identities, style, strength, records | Ported (namespace and Javadoc only), standalone tests pass |
 | LeagueNews | Structured news events and serialization | Ported (namespace only), standalone tests pass |
-| League | Campaign, economy, AI simulation, decks, persistence, seasons, rotation | Pending; depends on several shared NeoForge subsystems below |
+| League | Campaign, economy, AI simulation, decks, persistence, seasons, rotation | Ported: campaign, progression, economy, deterministic simulation, save/load, rotation; Forge save root and preferences; full database tests pending |
 | LeagueDecks | AI/player deck building, scaling and style | Ported with isolated pool, booster, and Commander generation dependencies; full Maven and card DB validation pending |
-| LeagueCraft | Crafting and dismantling | Pending; AscentPool, DeckEditor |
-| LeagueMarks | Selection of cards to dismantle | Pending; LeagueCraft and NeoText |
-| LeagueDeckContext | Collection-bound deck editing | Pending; Neo DeckContext/DeckEditor, NeoText; adapt to Forge deck editor |
-| LeagueMission | Objective generation, scoring, rewards | Pending; League, LeagueMatch |
-| LeagueMatch | Match scoring and statistics | Pending; NeoGame, DeckRecord, GameStats, DeckEditor; existing read(Match, RegisteredPlayer, ...) is useful for native Forge |
-| LeagueSeating | Match participants and AI profiles | Pending; NeoGame.Seating and NeoFormat; use Forge RegisteredPlayer and GamePlayerUtil |
-| LeagueText | Localized division, mission, news and result text | Pending; adapt NeoText lookup to Forge localization, preserve meaning |
-| LeagueCheck | Headless tests for seasons, scores, missions, Standard/Commander and persistence | Season/standings portion ported; tests for remaining behaviors pending |
+| LeagueCraft | Crafting and dismantling | Ported: original crafting, dismantling, spare cards and printing selection |
+| LeagueMarks | Selection of cards to dismantle | Ported: mark/toggle, dust estimate and batch dismantle |
+| LeagueDeckContext | Collection-bound deck editing | Ported: native-independent collection and format validation; editor integration pending |
+| LeagueMission | Objective generation, scoring, rewards | Ported: all 31 mission kinds, original draw, progress and prizes |
+| LeagueMatch | Match scoring and statistics | Ported: source scoring, native Match result/concession read, mission totals; native callback pending |
+| LeagueSeating | Match participants and AI profiles | Ported: native RegisteredPlayer and AI identities; launch integration pending |
+| LeagueText | Localized division, mission, news and result text | Ported: source divisions, missions, news and rewards; 271 original strings extracted for each of 11 locales; native preferences select the language |
+| LeagueCheck | Headless tests for seasons, scores, missions, Standard/Commander and persistence | Season/standings and mission/score portions ported, focused campaign tests added; remaining reference tests pending |
 | LeagueMeasure | Calibration checks using real AI games | Pending; AscentPool and SafeAi; preserve behavior being measured |
 | LeagueMock | Development scenarios | Pending; AscentPool, League; useful for test fixtures |
 | NeoAppLeague | Desktop orchestration and match callbacks | Pending; replace JavaFX controller with native Forge lifecycle and calls |
@@ -62,8 +62,15 @@ Standalone model check: compiled LeagueSeason, LeagueRival, LeagueNews and Leagu
 
 ## Second slice build corrections
 
-Java 17 compiled the shared source at c17bf4e2e1c0, but one test failed while initializing unrelated Quest preferences. Java 21 was cancelled. The iOS link audit rejected two Files methods; web GUI passed. Corrected those issues with a private League generation tier enum (identical original thresholds) and buffered UTF-8 I/O (same ledger representation and replacement). Standalone ledger checks again passed; remote retest pending.
+Java 17 compiled the shared source at c17bf4e2e1c0, but one test failed while initializing unrelated Quest preferences. Java 21 was cancelled. The iOS link audit rejected two Files methods; web GUI passed. Corrected those issues with a private League generation tier enum (identical original thresholds) and buffered UTF-8 I/O (same ledger representation and replacement). Standalone ledger checks again passed. Correction commit `69891a1e2fb1` passed [both Java 17 and 21 Test build](https://github.com/jroot2/forge_draft_league/actions/runs/53147109260), [web GUI](https://github.com/jroot2/forge_draft_league/actions/runs/53147109211) and [iOS link audit](https://github.com/jroot2/forge_draft_league/actions/runs/53147109245).
+
+## Third slice: campaign model, economy, missions and native match bridge
+
+- Ported the pinned League campaign, missions, crafting and batch marks, owned-card deck context, match scoring, native registered seating and text formatting. Original save fields, progression, credits/dust/packs, mission conditions, AI simulation and set-rotation logic retained. Forge's native user directory and profile/avatar settings replace NeoForge settings. The file reader/writer use buffered UTF-8 streams; test roots are explicit and load IDs are restricted to generated IDs. The two original game formats retain their source save identifiers.
+- Extracted mission-specific game-event counters and match aggregation from GameStats. Native `LeagueMatch.read` uses the pinned Match/concession/result logic. The actual match launch/return and early-game event subscription are **not connected yet**. No gameplay engine modification and no unrelated NeoForge presentation code.
+- Copied the League strings and required rotation/pool messages from the pinned source into separate UTF-8 properties (271 distinct keys per locale, identical key sets across eleven locales). Language uses Forge's preference; source literal placeholder substitution and English fallback are preserved. No new UI screens.
+- Locally parsed all 38 Java sources with Java 17 syntax; prior standalone season and acquisition tests passed. Added score/concession, all mission kinds, reward constant, real-database campaign/save, ownership, crafting, automatic deck, set addition, promotion, language tests in the existing TestNG build. Full Maven compilation and test execution pending for these new changes. Actual Commander campaign/deck generation, real match events, spectator/engine error and native UI tests are outstanding.
 
 ## Next implementation work
 
-Port the shared League campaign/match/mission/economy model. Extend the original headless tests to cover creation, collection, match results, simulation, missions, seasons and saves before exposing the mode in native screens. Complete the original mode rather than adopting the first slice as a reduced feature set.
+Verify the latest build, then wire native Forge match lifecycle (including early event attachment, spectator matches and result/reward callbacks) and native Android League screens, deck editing, setup/selection and pack/craft/season screens. Extend reference tests for Commander, rival deck generation, complete set rotation and real gameplay. Desktop integration remains planned. Do not publish until reviewed and verified.
