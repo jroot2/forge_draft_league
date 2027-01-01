@@ -31,9 +31,22 @@ public class FSkin {
     private static String preferredName;
     private static boolean loaded = false;
 
+    /** Bundled fork branding is independent of the installed or selected skin. */
+    public static Texture getDraftLeagueLogo() {
+        if (Gdx.files == null || !GuiBase.isMobile()) {
+            return null;
+        }
+        // Only the Android fork bundles this optional file. Other platforms retain their ordinary logo.
+        return Forge.getAssets().getTexture(Gdx.files.internal("fallback_skin").child("draft_league_logo.jpg"), false);
+    }
+
     public static Texture getLogo() {
         if (Forge.isMobileAdventureMode)
             return Forge.getAssets().getTexture(getDefaultSkinFile("adv_logo.png"), true, false);
+        Texture forkLogo = getDraftLeagueLogo();
+        if (forkLogo != null) {
+            return forkLogo;
+        }
         return Forge.getAssets().getTexture(getSkinFile("hd_logo.png"), false);
     }
 
