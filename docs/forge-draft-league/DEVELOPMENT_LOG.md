@@ -61,4 +61,4 @@ Do not start gameplay or interface changes before the baseline milestone is comp
 ## 2027-01-01 — In-place update test
 
 - [Run 53142672891](https://github.com/jroot2/forge_draft_league/actions/runs/53142672891) published [0.1.2-draft-dev](https://github.com/jroot2/forge_draft_league/releases/tag/android-v0.1.2-draft-dev) from 848220e7596 with unchanged application code. Verified both public download digests, matching package ID and signing certificate, code increase from 1 to 2, matching card archive entries and no data directory in assets.zip.
-- The owner saved a draft and changed preferences before updating. Confirm both persist after the in-place update and relaunch on the device.
+- The owner confirmed that the in-place Obtainium update from 0.1.1-draft-dev to 0.1.2-draft-dev preserved the changed preferences and saved draft on their Android device.
