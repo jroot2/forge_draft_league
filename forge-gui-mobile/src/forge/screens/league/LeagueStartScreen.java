@@ -17,6 +17,7 @@ public class LeagueStartScreen extends LeaguePage {
 
     @Override protected void build() {
         button(t("league.new"), () -> Forge.openScreen(new LeagueSetupScreen()));
+        button(t("common.settings"), () -> Forge.openScreen(new LeagueSettingsScreen()));
         heading(t("league.yours"));
         for (League l : League.all()) {
             heading(t("league.name", l.number()) + " · " + LeagueText.division(l.division()));

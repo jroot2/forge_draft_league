@@ -34,6 +34,7 @@ final class LeagueHomeScreen extends LeaguePage {
         buttons(btn(t("league.shop"), () -> Forge.openScreen(packs)),
                 btn(t("league.deck"), () -> Forge.openScreen(new LeagueDecksScreen(league))),
                 btn(t("league.craft"), () -> Forge.openScreen(new LeagueCraftScreen(league))));
+        button(t("common.settings"), () -> Forge.openScreen(new LeagueSettingsScreen()));
         String wrong = league.deck() == null ? t("league.deck.none") : league.deckProblem();
         if (league.step() == League.Step.MATCH) {
             FButton play = button(t("league.play", league.opponent().name()), this::play);

@@ -58,7 +58,11 @@ final class LeagueCraftScreen extends LeaguePage {
                         this::mark);
             });
             buttons(btn(t("league.craft.all", spare().size()), () -> {
-                        query = field.getText();
+                        if (!query.equals(field.getText())) {
+                            query = field.getText();
+                            refresh();
+                            return;
+                        }
                         spare().forEach(c -> marks.set(c, LeagueCraft.spare(league, c), LeagueCraft.spare(league, c)));
                         refresh();
                     }),

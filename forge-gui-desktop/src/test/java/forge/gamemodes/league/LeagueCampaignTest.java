@@ -4,6 +4,8 @@ import forge.card.CardEdition;
 import forge.card.CardMockTestCase;
 import forge.deck.Deck;
 import forge.item.PaperCard;
+import forge.itemmanager.ColumnDef;
+import forge.itemmanager.ItemManagerConfig;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
 import java.io.File;
@@ -101,6 +103,11 @@ public class LeagueCampaignTest extends CardMockTestCase {
             List<LeagueMission> rewards = LeagueCraft.craft(again, bolt);
             Assert.assertNotNull(rewards);
             Assert.assertEquals(again.cards().count(bolt), beforeCraft + 1);
+            long acquired = new LeagueDeckContext(again).acquiredAt(bolt);
+            Assert.assertTrue(acquired > 0);
+            League reloaded = League.byId(root, again.id());
+            Assert.assertNotNull(reloaded);
+            Assert.assertEquals(new LeagueDeckContext(reloaded).acquiredAt(bolt), acquired);
             Assert.assertTrue(again.autoDeck());
             Assert.assertNull(again.deckProblem());
 
@@ -171,6 +178,15 @@ public class LeagueCampaignTest extends CardMockTestCase {
                 for (var path : paths.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);
             }
         }
+    }
+
+    @Test
+    public void leagueInventoryConfigurationIsIndependentOfQuestAndCatalog() {
+        var cols = ItemManagerConfig.LEAGUE_EDITOR_POOL.getCols();
+        Assert.assertTrue(cols.containsKey(ColumnDef.NEW));
+        Assert.assertTrue(cols.containsKey(ColumnDef.QUANTITY));
+        Assert.assertNotSame(cols, ItemManagerConfig.QUEST_EDITOR_POOL.getCols());
+        Assert.assertNotSame(cols, ItemManagerConfig.CARD_CATALOG.getCols());
     }
 
     @Test
