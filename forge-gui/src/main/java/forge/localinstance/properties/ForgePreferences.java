@@ -89,6 +89,8 @@ public class ForgePreferences extends AbstractPreferences<ForgePreferences.FPref
         UI_CARD_DOWNLOAD_LANG ("en"),
         UI_PREFER_LANG_FOR_UNIQUE_CARDS ("false"),
         UI_PREFERRED_ART("LATEST_ART_ALL_EDITIONS"),
+        LEAGUE_REMEMBER_ART("false"),
+        LEAGUE_CUSTOM_PACKS("false"),
         UI_SMART_CARD_ART("true"),
         UI_EXCLUDED_SETS(""), // entries read by SetExclusions
         UI_AUTO_AIDECK_SELECTION("true"),

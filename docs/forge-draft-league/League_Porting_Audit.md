@@ -16,7 +16,7 @@ Put shared game-mode behavior in `forge-gui/src/main/java/forge/gamemodes/league
 | LeagueRival | Rival identities, style, strength, records | Ported (namespace and Javadoc only), standalone tests pass |
 | LeagueNews | Structured news events and serialization | Ported (namespace only), standalone tests pass |
 | League | Campaign, economy, AI simulation, decks, persistence, seasons, rotation | Pending; depends on several shared NeoForge subsystems below |
-| LeagueDecks | AI/player deck building, scaling and style | Pending; AscentPool/AscentRun, NeoSealed, NeoCommanderDuels, DeckEditor; uses Forge CardRanker |
+| LeagueDecks | AI/player deck building, scaling and style | Ported with isolated pool, booster, and Commander generation dependencies; full Maven and card DB validation pending |
 | LeagueCraft | Crafting and dismantling | Pending; AscentPool, DeckEditor |
 | LeagueMarks | Selection of cards to dismantle | Pending; LeagueCraft and NeoText |
 | LeagueDeckContext | Collection-bound deck editing | Pending; Neo DeckContext/DeckEditor, NeoText; adapt to Forge deck editor |
@@ -52,8 +52,14 @@ The audit above identifies direct and several transitive shared dependencies fro
 
 ## First slice verification
 
-Standalone model check: compiled LeagueSeason, LeagueRival, LeagueNews and LeagueModelChecks with OpenJDK 21 compiler in source/target 17 mode. The local runtime lacks the JDK 17 release-symbol data (`--release 17` failed), so this is not yet proof of Java 17 runtime/API or Android compatibility. Tests passed: 400 seasons across six divisions, 50 tie-break schedules, playoff reseating and duplicate results, full and partial season serialization, rival persistence and strength bounds, news serialization. The TestNG wrapper is wired for the normal repository build, which still must run remotely.
+Standalone model check: compiled LeagueSeason, LeagueRival, LeagueNews and LeagueModelChecks with OpenJDK 21 compiler in source/target 17 mode. The local runtime lacks the JDK 17 release-symbol data (`--release 17` failed), so this is not yet proof of Java 17 runtime/API or Android compatibility. Tests passed: 400 seasons across six divisions, 50 tie-break schedules, playoff reseating and duplicate results, full and partial season serialization, rival persistence and strength bounds, news serialization. The TestNG wrapper is wired for the normal repository build. On 2027-01-01 the first-slice [Test build](https://github.com/jroot2/forge_draft_league/actions/runs/53145275451), [web GUI](https://github.com/jroot2/forge_draft_league/actions/runs/53145275474) and [iOS compatibility gate](https://github.com/jroot2/forge_draft_league/actions/runs/53145275503) completed successfully.
+
+## Second slice: pool, boosters and deck generation
+
+- Ported `LeaguePool`, `LeaguePoolArt`, `LeagueStablePrint`, `LeagueSetRotation`, `LeagueAcquiredBook`, `LeagueCardRules`, `LeagueBoosters`, `LeagueDecks`, and the required Commander generation, synergy, tribal/theme and bracket/copy-limit helpers into the League package. Source locations and pinned revision are recorded in each imported file. Constructed (called Standard by NeoForge) uses the selected pool, not Standard rotation legality. Preserve source generation and weakness scaling, printing/rarity and snow-basic ownership rules.
+- Native adapters: use Forge's card database and booster products, native preferred art and custom-card flag, with League-specific default-off settings for remembering art and inserting custom cards in boosters. No NeoForge custom editor or settings UI is imported. Native integration with saved art and custom cards requires behavioral tests. Pool warning keys remain placeholders for the upcoming native localization mapping. No UI, campaign controller, collection economy or match callback yet.
+- Local checks: parsed all 25 affected/existing League and preferences/test source files with Java 17 syntax; compiled and executed the original first-slice standalone checks and new acquisition ledger checks, including rebase, additions, removals, reacquisition, malformed rows and file round-trip. Passed. Added TestNG tests for power thresholds and actual DB pool selection/printing/basic ownership; full remote compilation and test execution pending. No APK or release branch changed.
 
 ## Next implementation work
 
-Trace and port pool/deck helpers and the shared League campaign/match/mission/economy model. Extend the original headless tests to cover creation, collection, match results, simulation, missions, seasons and saves before exposing the mode in native screens. Complete the original mode rather than adopting the first slice as a reduced feature set.
+Port the shared League campaign/match/mission/economy model. Extend the original headless tests to cover creation, collection, match results, simulation, missions, seasons and saves before exposing the mode in native screens. Complete the original mode rather than adopting the first slice as a reduced feature set.
