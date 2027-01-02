@@ -166,3 +166,13 @@ bash tools/draft-league/resources.sh
 ## 0.1.5 Android prerelease published
 
 After owner authorization, [workflow 53308343934](https://github.com/jroot2/forge_draft_league/actions/runs/53308343934) built version code 5, checked the pinned development signing identity and verified both uploads. [The public prerelease](https://github.com/jroot2/forge_draft_league/releases/tag/android-v0.1.5-draft-dev) and tag point to fa3a8bcee49. GitHub lists the signed APK and assets.zip as uploaded. On-device update, saved progress, UI and gameplay checks remain pending.
+
+## 0.1.6 — Preconstructed deck archive
+
+[Implementation 5ca04ebb98e](https://github.com/jroot2/forge_draft_league/commit/5ca04ebb98e) adds release years and block year ranges, sorts oldest first and displays inferred mechanics in smaller tinted italics on Android and desktop.
+
+The [pinned paper catalogue](https://github.com/taw/magic-preconstructed-decks-data/tree/39eeb7ea6cfa5f7c7deb5a4661618536deefc1e1) supplies 594 Standard, casual Standard and related introductory lists. The archive reuses 357 matching Forge lists and supplies 237 additional or corrected lists. Quest files remain unchanged. The ten Foundations Beginner Box half-decks appear under Other. Standard includes ten original, explicitly labeled Foundations Starter Collection examples, each independently buildable from a single box. No official Starter Collection deck recipes were verified. Product lists are historical, including introductory decks shorter than 60 cards. The index covers releases through November 2026 and cannot establish completeness outside the source.
+
+To refresh, use the data URL and command in `tools/draft-league/standard_archive.py`. The generator validates the example decks against Starter Collection quantities. Regeneration reproduced the catalogue byte for byte. All 38 focused Rogue and League tests passed, including date order, years, Standard main and sideboard quantities, and all ten FDN color pairs. Phone and Windows visual checks remain pending.
+
+[Release workflow 53331516805](https://github.com/jroot2/forge_draft_league/actions/runs/53331516805) built code 6, checked the development signing identity and verified both uploads. [The public prerelease](https://github.com/jroot2/forge_draft_league/releases/tag/android-v0.1.6-draft-dev) and tag point to 5ca04ebb98e. The signed APK and assets.zip were both listed as uploaded.
