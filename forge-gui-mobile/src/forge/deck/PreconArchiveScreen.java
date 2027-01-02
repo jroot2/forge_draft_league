@@ -1,5 +1,6 @@
 package forge.deck;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.Align;
 import forge.Forge;
 import forge.Graphics;
@@ -68,7 +69,8 @@ final class PreconArchiveScreen extends FScreen {
                     CardFaceSymbols.drawColorSet(g, colors, x + w - space, y, size);
                 }
                 g.drawText(row.label(), font, fg, x, y, w - space - FList.PADDING, h * 0.4f, false, Align.left, true);
-                g.drawText(row.detail(), font.shrink(), fg, x, y + h * 0.4f, w, h * 0.6f, true, Align.left, true);
+                Color accent = fg.getColor().cpy().lerp(Color.SKY, 0.48f);
+                g.drawItalicText(row.detail(), font.shrink(), accent, x, y + h * 0.4f, w, h * 0.6f);
             }
         });
         refresh();
@@ -81,9 +83,9 @@ final class PreconArchiveScreen extends FScreen {
             data.add(new Row(group + " (" + decks.size() + ")", group, null, null));
             if (!group.equals(expanded)) return;
             String product = null;
-            boolean several = !decks.get(0).product().equals(decks.get(decks.size() - 1).product());
+            boolean showProducts = !group.equals(decks.get(0).product()) || !group.equals(decks.get(decks.size() - 1).product());
             for (var deck : decks) {
-                if (several && !deck.product().equals(product)) {
+                if (showProducts && !deck.product().equals(product)) {
                     product = deck.product();
                     data.add(new Row(product, null, null, null));
                 }

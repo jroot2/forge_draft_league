@@ -258,9 +258,12 @@ public class FDeckChooser extends JPanel implements IDecksComboBoxListener {
                 return labels.computeIfAbsent(entry, item -> {
                     var proxy = item.proxy();
                     var colors = proxy.getColorIdentity();
-                    return item.product() + " / " + proxy.getName() + "   "
+                    String label = item.product() + " / " + proxy.getName();
+                    String accent = getBackground().getGreen() > 140 ? "#216687" : "#91cfea";
+                    return "<html>" + label.replace("&", "&amp;").replace("<", "&lt;") + "   "
                             + (colors.isColorless() ? "{C}" : colors.getSymbolsString())
-                            + "   " + PreconArchive.summary(item);
+                            + "<br><font color='" + accent + "'><small><i>" + PreconArchive.summary(item)
+                            + "</i></small></font></html>";
                 });
             }
         };
@@ -268,7 +271,7 @@ public class FDeckChooser extends JPanel implements IDecksComboBoxListener {
         tree.setShowsRootHandles(true);
         tree.setToggleClickCount(1);
         tree.setLargeModel(true);
-        tree.setRowHeight(26);
+        tree.setRowHeight(42);
         var scroll = new JScrollPane(tree);
         scroll.setPreferredSize(new Dimension(760, 420));
         if (FOptionPane.showOptionDialog(null, "Preconstructed deck archive", null, scroll,

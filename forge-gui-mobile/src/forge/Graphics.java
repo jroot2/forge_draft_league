@@ -19,6 +19,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import forge.adventure.util.Config;
 import forge.assets.FImage;
@@ -2326,6 +2327,20 @@ public class Graphics implements Disposable {
         if (bitmapFont == null || layout == null)
             return;
         bitmapFont.draw(batch, layout, x, y);
+    }
+
+    /** Slant the skin's bitmap glyphs around the baseline without changing the enclosing transform. */
+    public void drawItalicText(String text, FSkinFont font, Color color, float x, float y, float w, float h) {
+        Matrix4 previous = new Matrix4(batch.getTransformMatrix());
+        Matrix4 shear = new Matrix4();
+        shear.val[Matrix4.M01] = 0.18f;
+        shear.val[Matrix4.M03] = -0.18f * adjustY(y, h);
+        batch.setTransformMatrix(new Matrix4(previous).mul(shear));
+        try {
+            drawText(text, font, color, x, y, w - h * 0.18f, h, true, Align.left, true);
+        } finally {
+            batch.setTransformMatrix(previous);
+        }
     }
 
     public void drawText(String text, FSkinFont font, FSkinColor skinColor, float x, float y, float w, float h, boolean wrap, int horzAlignment, boolean centerVertically) {

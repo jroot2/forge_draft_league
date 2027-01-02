@@ -68,18 +68,59 @@ public class RogueAleshaTest extends CardMockTestCase {
         fModelMock.when(FModel::getBlocks).thenCallRealMethod();
         fModelMock.when(FModel::getDecks).thenCallRealMethod();
         var archive = new PreconArchive();
+        var standard = new java.util.HashMap<String, PreconArchive.Entry>();
         int total = 0;
         for (var category : PreconArchive.Category.values()) {
             assertFalse(archive.groups(category).isEmpty(), category.name());
-            for (var group : archive.groups(category).values()) {
+            var previous = java.time.LocalDate.MIN;
+            for (var pair : archive.groups(category).entrySet()) {
+                var group = pair.getValue();
+                assertFalse(group.get(0).date().isBefore(previous), pair.getKey());
+                previous = group.get(0).date();
+                assertTrue(pair.getKey().contains(String.valueOf(previous.getYear())), pair.getKey());
+                var lastSet = java.time.LocalDate.MIN;
                 for (var entry : group) {
                     total++;
+                    assertFalse(entry.date().isBefore(lastSet));
+                    lastSet = entry.date();
+                    assertTrue(entry.product().contains(String.valueOf(lastSet.getYear())), entry.product());
+                    assertFalse(PreconArchive.summary(entry).contains("Themes:"));
+                    if (category == PreconArchive.Category.Standard) {
+                        assertNull(standard.put(entry.proxy().getName(), entry));
+                    }
                     assertFalse(PreconArchive.summary(entry).isBlank());
                     assertNotNull(entry.proxy().getColorIdentity());
                 }
             }
         }
         assertEquals(total, PreconArchive.decks().size());
+        var foundations = archive.groups(PreconArchive.Category.Standard).get("Foundations (2024)");
+        assertEquals(foundations.size(), 10);
+        var pairs = new java.util.HashSet<Byte>();
+        for (var entry : foundations) {
+            assertTrue(entry.proxy().getName().contains("Starter Collection example"));
+            assertEquals(entry.proxy().getColorIdentity().countColors(), 2, entry.proxy().getName());
+            assertTrue(pairs.add(entry.proxy().getColorIdentity().getColor()));
+            for (var card : entry.proxy().getDeck().getMain().toFlatList()) {
+                assertEquals(card.getEdition(), "FDN", card.getName());
+            }
+        }
+        assertEquals(archive.groups(PreconArchive.Category.Other).get("Foundations Beginner Box (2024)").size(), 10);
+        var index = forge.util.FileUtil.readFile(forge.localinstance.properties.ForgeConstants.RES_DIR
+                + "precon-archive/standard.tsv");
+        assertTrue(index.size() >= 604);
+        var differences = new java.util.ArrayList<String>();
+        for (String line : index) {
+            var fields = line.split("\t");
+            var entry = standard.get(fields[3]);
+            assertNotNull(entry, fields[3]);
+            var deck = entry.proxy().getDeck();
+            int side = deck.has(forge.deck.DeckSection.Sideboard) ? deck.get(forge.deck.DeckSection.Sideboard).countAll() : 0;
+            if (deck.getMain().countAll() != Integer.parseInt(fields[5]) || side != Integer.parseInt(fields[6])) {
+                differences.add(fields[3] + " " + deck.getMain().countAll() + "/" + side);
+            }
+        }
+        assertTrue(differences.isEmpty(), differences.toString());
         var original = archive.groups(PreconArchive.Category.Commander).values().iterator().next().get(0).proxy().getDeck();
         int before = original.getMain().countAll();
         var copy = PreconArchive.forConstructed(original);
