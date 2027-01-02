@@ -162,3 +162,7 @@ xvfb-run -a bash tools/draft-league/build.sh 5
 bash tools/draft-league/resources.sh
 "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging forge-gui-android/target/forge-dev-android-0.1.5-draft.apk
 ```
+
+## 0.1.5 Android prerelease published
+
+After owner authorization, [workflow 53308343934](https://github.com/jroot2/forge_draft_league/actions/runs/53308343934) built version code 5, checked the pinned development signing identity and verified both uploads. [The public prerelease](https://github.com/jroot2/forge_draft_league/releases/tag/android-v0.1.5-draft-dev) and tag point to fa3a8bcee49. GitHub lists the signed APK and assets.zip as uploaded. On-device update, saved progress, UI and gameplay checks remain pending.
