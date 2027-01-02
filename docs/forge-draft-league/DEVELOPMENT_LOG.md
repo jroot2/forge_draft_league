@@ -140,3 +140,25 @@ Do not start gameplay or interface changes before the baseline milestone is comp
 
 - Source commit [`c758e9e5cd77`](https://github.com/jroot2/forge_draft_league/commit/c758e9e5cd77e8e61f67b60674c47ad2a698bb76) passed the [Android build](https://github.com/jroot2/forge_draft_league/actions/runs/53193223128), [Java 17/21 tests](https://github.com/jroot2/forge_draft_league/actions/runs/53193223228) and [iOS link audit](https://github.com/jroot2/forge_draft_league/actions/runs/53193223178). Fast-forwarded the release branch with the owner's explicit approval; no signing or workflow changes.
 - [Signed prerelease workflow 53194024193](https://github.com/jroot2/forge_draft_league/actions/runs/53194024193) succeeded. Confirmed the published [0.1.4-draft-dev](https://github.com/jroot2/forge_draft_league/releases/tag/android-v0.1.4-draft-dev) prerelease targets that commit, with the APK and matching assets.zip uploaded. Package `forge.app.jroot2.draftleague`, version code 4, existing signing identity. The owner's on-device verification of the new icon and in-place save persistence is pending.
+
+## 2027-01-02 — 0.1.5 implementation and validation
+
+[Implementation 9421987ca02](https://github.com/jroot2/forge_draft_league/commit/9421987ca02) follows the [approved scope](Release_0.1.5_Scope.md) and [Alesha lists](Alesha_Rogue_Commander_Design.md) merged from master.
+
+- Restored the original launcher, menu and startup branding. The branding files match the revision before the fork artwork. Kept the development package, data paths and signing workflow.
+- Loaded Alesha through Rogue Commander's existing deck, rewards and metadata files. Laugh at Fate records a battle maximum on victory or defeat, including repeated returns of the same creature. The native progression rules still apply to custom runs.
+- In Constructed, open **Preconstructed deck archive**, choose Standard, Commander or Other, and expand a block or product. Short catalogue descriptions are used where available. Other summaries are inferred from recurring rules text with extra weight for commanders. Commander precons use temporary copies with commanders in the main deck for ordinary Constructed play.
+- The focused Maven run passed 38 tests, including native card loading, Rakdos identity, reward filtering, the five-return threshold, a fresh battle, defeat, catalogue browsing data and preserving the original Commander deck. The [Java 17 and 21 checks](https://github.com/jroot2/forge_draft_league/actions/runs/53306645219), [Android build](https://github.com/jroot2/forge_draft_league/actions/runs/53306645294), web and iOS checks passed.
+- The local Android build passed with zero Checkstyle violations. Android build tools reported package `forge.app.jroot2.draftleague`, version `0.1.5-draft-dev`, code 5 and the original launcher icon. The resource ZIP passed its integrity test and contained all three Alesha files byte-for-byte, 441 regular precons and 184 Commander precons.
+- No new release or signing operation. No Android device was attached. Before publication, playtest Alesha's balance, review inferred deck summaries and archive layout on a phone and Windows, and check a backed-up 0.1.4 update for existing saves and preferences. Publication requires a separate instruction.
+
+Reproduce from the cloud checkout root with the following commands.
+
+```bash
+source ../forge-tools/activate
+xvfb-run -a mvn -gs "$F/google.xml" -B -ntp -pl forge-gui-desktop,forge-gui-mobile -am test \
+  -Dtest='Rogue*Test,League*Test' -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip=true
+xvfb-run -a bash tools/draft-league/build.sh 5
+bash tools/draft-league/resources.sh
+"$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging forge-gui-android/target/forge-dev-android-0.1.5-draft.apk
+```
