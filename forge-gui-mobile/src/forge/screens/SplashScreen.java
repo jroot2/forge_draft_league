@@ -143,13 +143,7 @@ public class SplashScreen extends FContainer {
             }
             float hmod = Forge.isLandscapeMode() ? 1f : 1.3f;
             float ymod = 2.6f;
-            Texture forkLogo = FSkin.getDraftLeagueLogo();
-            if (forkLogo != null) {
-                float size = Math.min(getWidth(), getHeight()) * 0.46f * percentage;
-                g.drawImage(forkLogo, (getWidth() - size) / 2f, getHeight() * 0.38f - size / 2f, size, size);
-            } else {
-                g.drawImage(splashTexture, Forge.getScreenWidth()/2f - (w*percentage*hmod)/2 , Forge.getScreenHeight()/2f - (h*percentage*hmod)/ymod, (w*percentage)*hmod, (h*percentage)*hmod);
-            }
+            g.drawImage(splashTexture, Forge.getScreenWidth()/2f - (w*percentage*hmod)/2 , Forge.getScreenHeight()/2f - (h*percentage*hmod)/ymod, (w*percentage)*hmod, (h*percentage)*hmod);
 
             y += h * 295f / 450f;
             if (disclaimerFont == null) {
@@ -387,15 +381,7 @@ public class SplashScreen extends FContainer {
         //g.drawImage(splashTexture, (sw - cw) / 2, (sh - ch) / 2, cw, ch);
         final Color /*dim = new Color(0f, 0f, 0f, 0.62f),*/ clear = new Color(0f, 0f, 0f, 0f);
         //g.fillRect(dim, 0, 0, sw, sh);
-        Texture forkLogo = FSkin.getDraftLeagueLogo();
-        if (forkLogo != null) {
-            // Reserve the existing disclaimer and progress-bar area below the artwork.
-            float logoArea = Math.max(0f, Math.min(sh * 0.62f, y + h * 295f / 450f));
-            float size = Math.min(sw * 0.65f, logoArea * 0.82f);
-            g.drawImage(forkLogo, (sw - size) / 2f, (logoArea - size) / 2f, size, size);
-        } else {
-            g.drawImage(splashTexture, x, y, w, h);
-        }
+        g.drawImage(splashTexture, x, y, w, h);
         final float fade = Math.min(w * 0.18f, Math.max(0f, x)); //only where the artwork doesn't reach the screen edge
         /*if (fade > 0) {
             g.fillGradientRect(dim, clear, false, x, y, fade, h);

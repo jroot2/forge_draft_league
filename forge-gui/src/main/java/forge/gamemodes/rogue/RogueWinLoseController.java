@@ -372,6 +372,7 @@ public class RogueWinLoseController {
         for (Player p : game.getRegisteredPlayers()) {
             if (p.getLobbyPlayer() == humanLobbyPlayer) {
                 humanPlayer = p;
+                currentRun.setLastBattleReturns(p.getAchievementTracker().creaturesReturnedFromGraveyard);
                 currentRun.persistMatchLife(p.getLife());
                 checkCarryCardSurvival(p);
             } else {

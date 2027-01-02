@@ -21,6 +21,14 @@ public enum RogueStats {
             p.updateStat(this, evaluate(run, p), run);
         }
     },
+    LAUGH_AT_FATE("LaughAtFate", "Laugh at Fate — Return %s creature cards from your graveyard to the battlefield in a single battle.") {
+        @Override public int evaluate(RogueRun run, RogueMetaProgress p) {
+            return run.getLastBattleReturns();
+        }
+        @Override public void onMatchCompleted(RogueRun run, RogueMetaProgress p, boolean won) {
+            p.updateStat(this, evaluate(run, p), run);
+        }
+    },
     MAX_GOLD("MaxGold", "Earn %s gold in a run.") {
         @Override public int evaluate(RogueRun run, RogueMetaProgress p) { return run.getCurrentGold(); }
         @Override public void onMatchCompleted(RogueRun run, RogueMetaProgress p, boolean won) {

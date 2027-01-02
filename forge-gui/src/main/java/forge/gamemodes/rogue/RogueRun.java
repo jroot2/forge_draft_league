@@ -133,6 +133,15 @@ public class RogueRun {
     private transient HostedMatch hostedMatch = null;
     @XStreamOmitField
     private transient Integer lastMatchRawLife = null;
+    private transient int lastBattleReturns;
+
+    void setLastBattleReturns(int returns) {
+        lastBattleReturns = returns;
+    }
+
+    int getLastBattleReturns() {
+        return lastBattleReturns;
+    }
 
     // Constructors
     public RogueRun() {

@@ -27,6 +27,7 @@ import net.miginfocom.swing.MigLayout;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.swing.*;
+import javax.swing.tree.DefaultMutableTreeNode;
 import java.awt.*;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -228,7 +229,56 @@ public class FDeckChooser extends JPanel implements IDecksComboBoxListener {
     }
 
     private void updatePrecons() {
-        updateDecks(DeckProxy.getAllPreconstructedDecks(QuestController.getPrecons()), ItemManagerConfig.PRECON_DECKS);
+        updateDecks(lstDecks.getGameType() == GameType.Constructed ? PreconArchive.decks()
+                : DeckProxy.getAllPreconstructedDecks(QuestController.getPrecons()), ItemManagerConfig.PRECON_DECKS);
+    }
+
+    private void showArchive() {
+        var archive = new PreconArchive();
+        var root = new DefaultMutableTreeNode();
+        var labels = new java.util.HashMap<PreconArchive.Entry, String>();
+        for (var category : PreconArchive.Category.values()) {
+            var parent = new DefaultMutableTreeNode(category);
+            root.add(parent);
+            archive.groups(category).forEach((name, decks) -> {
+                var group = new DefaultMutableTreeNode(name);
+                parent.add(group);
+                for (var entry : decks) {
+                    var leaf = new DefaultMutableTreeNode(entry);
+                    group.add(leaf);
+                }
+            });
+        }
+        JTree tree = new JTree(root) {
+            @Override
+            public String convertValueToText(Object value, boolean selected, boolean expanded,
+                                             boolean leaf, int row, boolean focus) {
+                if (!(value instanceof DefaultMutableTreeNode node)
+                        || !(node.getUserObject() instanceof PreconArchive.Entry entry)) return value.toString();
+                return labels.computeIfAbsent(entry, item -> {
+                    var proxy = item.proxy();
+                    var colors = proxy.getColorIdentity();
+                    return item.product() + " / " + proxy.getName() + "   "
+                            + (colors.isColorless() ? "{C}" : colors.getSymbolsString())
+                            + "   " + PreconArchive.summary(item);
+                });
+            }
+        };
+        tree.setRootVisible(false);
+        tree.setShowsRootHandles(true);
+        tree.setToggleClickCount(1);
+        tree.setLargeModel(true);
+        tree.setRowHeight(26);
+        var scroll = new JScrollPane(tree);
+        scroll.setPreferredSize(new Dimension(760, 420));
+        if (FOptionPane.showOptionDialog(null, "Preconstructed deck archive", null, scroll,
+                List.of("Use deck", "Cancel")) == 0) {
+            if (!(tree.getLastSelectedPathComponent() instanceof DefaultMutableTreeNode node)
+                    || !(node.getUserObject() instanceof PreconArchive.Entry selected)) return;
+            setSelectedDeckType(DeckType.PRECONSTRUCTED_DECK);
+            lstDecks.resetFilters();
+            lstDecks.setSelectedString(selected.proxy().getName());
+        }
     }
 
     private void updateCommanderPrecons() {
@@ -382,6 +432,11 @@ public class FDeckChooser extends JPanel implements IDecksComboBoxListener {
         this.setLayout(new MigLayout("insets 0, gap 0, hidemode 3"));
         decksComboBox.addTo(this, "w 100%, h 30px!, gapbottom 5px, spanx 2, wrap");
         this.add(pnlDeckUrl, "w 100%, h 30px!, gapbottom 5px, spanx 2, wrap");
+        if (lstDecks.getGameType() == GameType.Constructed && !isForCommander) {
+            FLabel archive = new FLabel.ButtonBuilder().text("Preconstructed deck archive").build();
+            archive.setCommand((UiCommand) this::showArchive);
+            this.add(archive, "w 100%, h 30px!, gapbottom 5px, spanx 2, wrap");
+        }
         this.add(lstDecksContainer, "w 100%, growy, pushy, spanx 2, wrap");
         this.add(btnViewDeck, "w 50%-3px, h 30px!, gaptop 5px, gapright 6px");
         this.add(btnRandom, "w 50%-3px, h 30px!, gaptop 5px");

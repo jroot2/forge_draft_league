@@ -80,6 +80,7 @@ public class FDeckChooser extends FScreen {
     private final FButton btnNewDeck = new FButton(Forge.getLocalizer().getInstance().getMessage("lblNewDeck"));
     private final FButton btnEditDeck = new FButton(Forge.getLocalizer().getInstance().getMessage("btnEditDeck"));
     private final FButton btnViewDeck = new FButton(Forge.getLocalizer().getInstance().getMessage("lblViewDeck"));
+    private final FButton btnArchive = new FButton("Preconstructed deck archive");
     private final FButton btnRandom = new FButton(Forge.getLocalizer().getInstance().getMessage("lblRandomDeck"));
 
     private RegisteredPlayer player;
@@ -904,6 +905,15 @@ public class FDeckChooser extends FScreen {
 
                 refreshDecksList(deckType, false, event);
             });
+            if (lstDecks.getGameType() == GameType.Constructed) {
+                add(btnArchive);
+                btnArchive.setCommand(e -> Forge.openScreen(new PreconArchiveScreen(name -> {
+                    setSelectedDeckType(DeckType.PRECONSTRUCTED_DECK);
+                    lstDecks.resetFilters();
+                    lstDecks.setSelectedString(name);
+                    player = null;
+                })));
+            }
             add(cmbDeckTypes);
             add(lstDecks);
             add(btnNewDeck);
@@ -1094,7 +1104,8 @@ public class FDeckChooser extends FScreen {
             config = ItemManagerConfig.QUEST_EVENT_DECKS;
             break;
         case PRECONSTRUCTED_DECK:
-            pool = DeckProxy.getAllPreconstructedDecks(QuestController.getPrecons());
+            pool = lstDecks.getGameType() == GameType.Constructed ? PreconArchive.decks()
+                    : DeckProxy.getAllPreconstructedDecks(QuestController.getPrecons());
             config = ItemManagerConfig.PRECON_DECKS;
             break;
         case RANDOM_DECK:
@@ -1271,6 +1282,10 @@ public class FDeckChooser extends FScreen {
 
         cmbDeckTypes.setBounds(x, y, width, fieldHeight);
         y += cmbDeckTypes.getHeight() + 1;
+        if (lstDecks.getGameType() == GameType.Constructed) {
+            btnArchive.setBounds(x, y, width, fieldHeight);
+            y += fieldHeight + PADDING;
+        }
         lstDecks.setBounds(x, y, width, height - y - totalButtonHeight - 2 * PADDING); //leave room for buttons at bottom
 
         y += lstDecks.getHeight() + PADDING;

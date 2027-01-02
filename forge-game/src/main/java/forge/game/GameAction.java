@@ -557,6 +557,11 @@ public class GameAction {
         }
         if (fromGraveyard) {
             game.addLeftGraveyardThisTurn(lastKnownInfo);
+            // Count moves, not distinct cards. Replacements have already resolved here.
+            if (zoneTo.is(ZoneType.Battlefield) && lastKnownInfo.isCreature() && !lastKnownInfo.isToken()
+                    && zoneFrom.getPlayer() == copied.getController()) {
+                copied.getController().getAchievementTracker().creaturesReturnedFromGraveyard++;
+            }
         }
 
         if (c.hasMarkedColor()) {
