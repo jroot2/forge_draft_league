@@ -3,7 +3,7 @@
 **Approved by project owner:** 2 January 2027  
 **Status:** Approved scope only. Implementation, validation and publication pending.
 
-This release contains only the three changes below. Do not add further features or change the approved designs without the owner's explicit agreement.
+This release contains only the four changes below. Do not add further features or change the approved designs without the owner's explicit agreement.
 
 ## 1. Restore original Forge branding
 
@@ -31,6 +31,17 @@ The deck and reward pool still require validation against Forge's card database,
 - Show each deck's mana colors and a concise description of its defining mechanics or gimmicks.
 - Selecting a deck allows it to be used in Constructed.
 - Populate the initial menu from Forge's existing catalogue. The eventual approved goal is a complete historical archive of officially released retail preconstructed decks, including Commander precons; adding missing releases is progressive and not a requirement to complete the entire archive in 0.1.5.
+
+## 4. Incremental Android resource updates
+
+- Decouple APK updates from resource updates. An APK-only update must reuse compatible installed resources without requiring a full resource download.
+- Reuse Forge's existing incremental updater (`AssetsDownloader`, `IncrementalUpdater` and `AssetManifest`) rather than introduce a parallel update system.
+- Ensure fork APKs resolve the correct resource package for their release. Publish the matching `assets.manifest.gz` and referenced resource archives, and verify that the download host supports the partial-file requests used by the updater.
+- Compare installed resources against the target manifest; download and verify only changed or missing resource files, including entries inside resource archives. If nothing has changed, proceed directly to the game without a resource download.
+- Keep the full resource package available for first installation and recovery when incremental updating cannot succeed. Avoid repeat downloads of successfully installed resources; preserve the existing failure/retry behavior.
+- Preserve saved games, user decks, Rogue Commander progress, downloaded card images and other user data. Do not treat user data or image caches as replaceable release resources.
+
+Before publication, validate an in-place Android upgrade from the previous signed fork APK with existing data, a code-only update with no resource download, an update with changed deck/card files (only changed resources downloaded and verified), and a clean installation. Verify the full-download fallback and interrupted-update recovery without loss of user data. Record the observed update download sizes in the release validation notes.
 
 ## Release boundary
 
